@@ -1,0 +1,87 @@
+{
+  "networkId": "c2f524f3-0c24-44eb-b828-db73d8d8c2ef",
+  "propertyValues": [
+    {
+      "type": "GENERATOR",
+      "values": {
+        "ID": [
+          "generator1"
+        ],
+        "ENERGY_SOURCE": [
+          "NUCLEAR"
+        ],
+        "VOLTAGE_REGULATOR_ON": [
+          "true"
+        ],
+        "COUNTRY": [
+          "FR"
+        ],
+        "NOMINAL_VOLTAGE": [
+          "400.0"
+        ]
+      }
+    },
+    {
+      "type": "LOAD",
+      "values": {
+        "ID": [
+          "load1"
+        ],
+        "LOAD_TYPE": [
+          "UNDEFINED"
+        ],
+        "COUNTRY": [
+          "FR"
+        ],
+        "NOMINAL_VOLTAGE": [
+          "400.0"
+        ]
+      }
+    },
+    {
+      "type": "BUS",
+      "values": {
+      }
+    },
+    {
+      "type": "BUSBAR_SECTION",
+      "values": {
+        "ID": [
+          "voltageLevel1BusbarSection2",
+          "voltageLevel1BusbarSection1"
+        ],
+        "COUNTRY": [
+          "FR"
+        ],
+        "NOMINAL_VOLTAGE": [
+          "400.0"
+        ]
+      }
+    },
+    {
+      "type": "LINE",
+      "values": {
+      }
+    },
+    {
+      "type": "TWO_WINDINGS_TRANSFORMER",
+      "values": {
+      }
+    },
+    {
+      "type": "SHUNT_COMPENSATOR",
+      "values": {
+      }
+    },
+    {
+      "type": "STATIC_VAR_COMPENSATOR",
+      "values": {
+      }
+    },
+    {
+      "type": "HVDC_LINE",
+      "values": {
+      }
+    }
+  ]
+}

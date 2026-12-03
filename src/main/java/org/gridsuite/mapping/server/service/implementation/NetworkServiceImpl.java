@@ -70,8 +70,8 @@ public class NetworkServiceImpl implements NetworkService {
         EquipmentValues loadsEquipmentValues = getLoadsEquipmentValues(network);
         equipmentValuesList.add(loadsEquipmentValues);
 
-        EquipmentValues busesEquipmentValues = getBusesEquipmentValues(network);
-        equipmentValuesList.add(busesEquipmentValues);
+        List<EquipmentValues> busesOrBusbarEquipmentValues = getBusesOrBusbarSectionsEquipmentValues(network);
+        equipmentValuesList.addAll(busesOrBusbarEquipmentValues);
 
         EquipmentValues linesEquipmentValues = getLinesEquipmentValues(network);
         equipmentValuesList.add(linesEquipmentValues);
@@ -148,18 +148,32 @@ public class NetworkServiceImpl implements NetworkService {
         return new EquipmentValues(EquipmentType.LOAD, loadValuesMap);
     }
 
-    private EquipmentValues getBusesEquipmentValues(Network network) {
+    private List<EquipmentValues> getBusesOrBusbarSectionsEquipmentValues(Network network) {
         HashMap<String, Set<String>> busValuesMap = new LinkedHashMap<>();
+        HashMap<String, Set<String>> busbarSectionValuesMap = new LinkedHashMap<>();
 
-        network.getBusBreakerView().getBusStream().forEach(bus -> {
-            // Own properties
-            setPropertyMap(busValuesMap, getFieldValue(ID, "", bus), ID.name());
-            // Up level properties
-            getSubstationsPropertyValues(busValuesMap, bus);
-            getVoltageLevelsPropertyValues(busValuesMap, bus);
+        network.getVoltageLevelStream().forEach(voltageLevel -> {
+            switch (voltageLevel.getTopologyKind()) {
+                case NODE_BREAKER -> voltageLevel.getNodeBreakerView().getBusbarSectionStream().forEach(busbarSection -> {
+                    // Own properties
+                    setPropertyMap(busbarSectionValuesMap, getFieldValue(ID, "", busbarSection), ID.name());
+                    // Up level properties
+                    getSubstationsPropertyValues(busbarSectionValuesMap, busbarSection);
+                    getVoltageLevelsPropertyValues(busbarSectionValuesMap, busbarSection);
+                });
+                case BUS_BREAKER -> voltageLevel.getBusBreakerView().getBusStream().forEach(bus -> {
+                    // Own properties
+                    setPropertyMap(busValuesMap, getFieldValue(ID, "", bus), ID.name());
+                    // Up level properties
+                    getSubstationsPropertyValues(busValuesMap, bus);
+                    getVoltageLevelsPropertyValues(busValuesMap, bus);
+                });
+            }
         });
 
-        return new EquipmentValues(EquipmentType.BUS, busValuesMap);
+        return List.of(new EquipmentValues(EquipmentType.BUS, busValuesMap),
+            new EquipmentValues(EquipmentType.BUSBAR_SECTION, busbarSectionValuesMap));
+
     }
 
     private EquipmentValues getLinesEquipmentValues(Network network) {
