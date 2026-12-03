@@ -74,8 +74,8 @@ class NetworkControllerTest {
 
     @ParameterizedTest
     @MethodSource({
-            "provideArgumentsForIdTestNodeBreaker",
-            "provideArgumentsForIdTestBusBreaker",
+        "provideArgumentsForIdTestNodeBreaker",
+        "provideArgumentsForIdTestBusBreaker",
     })
     void idTest(Network testNetwork, String networkValuesFileName) throws Exception {
         UUID networkUUID = UUID.randomUUID();
