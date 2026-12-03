@@ -41,9 +41,14 @@
     {
       "type": "BUS",
       "values": {
+      }
+    },
+    {
+      "type": "BUSBAR_SECTION",
+      "values": {
         "ID": [
-          "voltageLevel1_0",
-          "voltageLevel1_1"
+          "voltageLevel1BusbarSection2",
+          "voltageLevel1BusbarSection1"
         ],
         "COUNTRY": [
           "FR"

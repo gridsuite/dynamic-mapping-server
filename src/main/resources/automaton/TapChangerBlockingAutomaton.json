@@ -10,7 +10,8 @@
       "label": "U Measurements",
       "mapping": {
         "equipmentTypes": [
-          "BUS"
+          "BUS",
+          "BUSBAR_SECTION"
         ],
         "equipmentProperty": "id"
       },
