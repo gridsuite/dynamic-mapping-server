@@ -9,7 +9,6 @@ package org.gridsuite.mapping.server.service.implementation;
 import com.powsybl.commons.PowsyblException;
 import com.powsybl.iidm.network.Identifiable;
 import com.powsybl.iidm.network.Network;
-import com.powsybl.iidm.network.TopologyKind;
 import com.powsybl.network.store.client.NetworkStoreService;
 import com.powsybl.network.store.client.PreloadingStrategy;
 import org.apache.commons.lang3.StringUtils;
@@ -153,28 +152,24 @@ public class NetworkServiceImpl implements NetworkService {
         HashMap<String, Set<String>> busValuesMap = new LinkedHashMap<>();
         HashMap<String, Set<String>> busbarSectionValuesMap = new LinkedHashMap<>();
 
-        network.getVoltageLevelStream()
-            .forEach(voltageLevel -> {
-                TopologyKind topologyKind = voltageLevel.getTopologyKind();
-                switch (topologyKind) {
-                    case NODE_BREAKER -> voltageLevel.getNodeBreakerView().getBusbarSectionStream()
-                            .forEach(busbarSection -> {
-                                // Own properties
-                                setPropertyMap(busbarSectionValuesMap, getFieldValue(ID, "", busbarSection), ID.name());
-                                // Up level properties
-                                getSubstationsPropertyValues(busbarSectionValuesMap, busbarSection);
-                                getVoltageLevelsPropertyValues(busbarSectionValuesMap, busbarSection);
-                            });
-                    case BUS_BREAKER -> voltageLevel.getBusBreakerView().getBusStream()
-                            .forEach(bus -> {
-                                // Own properties
-                                setPropertyMap(busValuesMap, getFieldValue(ID, "", bus), ID.name());
-                                // Up level properties
-                                getSubstationsPropertyValues(busValuesMap, bus);
-                                getVoltageLevelsPropertyValues(busValuesMap, bus);
-                            });
-                }
-            });
+        network.getVoltageLevelStream().forEach(voltageLevel -> {
+            switch (voltageLevel.getTopologyKind()) {
+                case NODE_BREAKER -> voltageLevel.getNodeBreakerView().getBusbarSectionStream().forEach(busbarSection -> {
+                    // Own properties
+                    setPropertyMap(busbarSectionValuesMap, getFieldValue(ID, "", busbarSection), ID.name());
+                    // Up level properties
+                    getSubstationsPropertyValues(busbarSectionValuesMap, busbarSection);
+                    getVoltageLevelsPropertyValues(busbarSectionValuesMap, busbarSection);
+                });
+                case BUS_BREAKER -> voltageLevel.getBusBreakerView().getBusStream().forEach(bus -> {
+                    // Own properties
+                    setPropertyMap(busValuesMap, getFieldValue(ID, "", bus), ID.name());
+                    // Up level properties
+                    getSubstationsPropertyValues(busValuesMap, bus);
+                    getVoltageLevelsPropertyValues(busValuesMap, bus);
+                });
+            }
+        });
 
         return List.of(new EquipmentValues(EquipmentType.BUS, busValuesMap),
             new EquipmentValues(EquipmentType.BUSBAR_SECTION, busbarSectionValuesMap));
