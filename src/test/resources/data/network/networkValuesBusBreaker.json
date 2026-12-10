@@ -42,8 +42,8 @@
       "type": "BUS",
       "values": {
         "ID": [
-          "voltageLevel1_0",
-          "voltageLevel1_1"
+          "voltageLevel1Bus1",
+          "voltageLevel1Bus2"
         ],
         "COUNTRY": [
           "FR"
@@ -51,6 +51,11 @@
         "NOMINAL_VOLTAGE": [
           "400.0"
         ]
+      }
+    },
+    {
+      "type": "BUSBAR_SECTION",
+      "values": {
       }
     },
     {
