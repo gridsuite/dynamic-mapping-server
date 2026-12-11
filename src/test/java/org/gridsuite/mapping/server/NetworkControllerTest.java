@@ -9,10 +9,12 @@ package org.gridsuite.mapping.server;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.powsybl.commons.PowsyblException;
 import com.powsybl.iidm.network.Network;
+import com.powsybl.iidm.network.test.NetworkBusBreakerTest1Factory;
 import com.powsybl.iidm.network.test.NetworkTest1Factory;
 import com.powsybl.iidm.network.test.SvcTestCaseFactory;
 import com.powsybl.network.store.client.NetworkStoreService;
 import com.powsybl.network.store.client.PreloadingStrategy;
+import com.powsybl.ws.commons.security.AllowAllAuthTestConfiguration;
 import org.gridsuite.mapping.server.dto.NetworkValues;
 import org.gridsuite.mapping.server.dto.RuleToMatch;
 import org.gridsuite.mapping.server.service.NetworkService;
@@ -25,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -48,6 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author Mathieu Scalbert <mathieu.scalbert at rte-france.com>
  */
 @SpringBootTest
+@Import(AllowAllAuthTestConfiguration.class)
 @AutoConfigureMockMvc
 @ContextConfiguration(classes = {MappingApplication.class})
 class NetworkControllerTest {
@@ -68,11 +72,14 @@ class NetworkControllerTest {
     @MockitoBean
     private NetworkStoreService networkStoreService;
 
-    @Test
-    void idTest() throws Exception {
+    @ParameterizedTest
+    @MethodSource({
+        "provideArgumentsForIdTestNodeBreaker",
+        "provideArgumentsForIdTestBusBreaker",
+    })
+    void idTest(Network testNetwork, String networkValuesFileName) throws Exception {
         UUID networkUUID = UUID.randomUUID();
 
-        Network testNetwork = NetworkTest1Factory.create();
         when(networkStoreService.getNetwork(networkUUID, PreloadingStrategy.COLLECTION)).thenReturn(testNetwork);
 
         MvcResult mvcResult = mvc.perform(get("/network/" + networkUUID + "/values")
@@ -84,7 +91,7 @@ class NetworkControllerTest {
         NetworkValues resultNetworkValues = objectMapper.readValue(resultNetworkValuesJson, NetworkValues.class);
         resultNetworkValuesJson = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(resultNetworkValues);
 
-        String networkValuesJson = new String(getClass().getResourceAsStream(TEST_DATA_DIR + RESOURCE_PATH_DELIMITER + "network/networkValues.json").readAllBytes());
+        String networkValuesJson = new String(getClass().getResourceAsStream(TEST_DATA_DIR + RESOURCE_PATH_DELIMITER + "network" + RESOURCE_PATH_DELIMITER + networkValuesFileName).readAllBytes());
         NetworkValues networkValues = objectMapper.readValue(networkValuesJson, NetworkValues.class);
 
         String expectNetworkValuesJson = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(networkValues);
@@ -94,6 +101,20 @@ class NetworkControllerTest {
         assertEquals(objectMapper.readTree(expectNetworkValuesJson), objectMapper.readTree(resultNetworkValuesJson));
 
         verify(networkService, times(1)).getNetworkValuesFromExistingNetwork(networkUUID);
+    }
+
+    private static Stream<Arguments> provideArgumentsForIdTestNodeBreaker() {
+        Network testNetwork = NetworkTest1Factory.create();
+        return Stream.of(
+                Arguments.of(testNetwork, "networkValuesNodeBreaker.json")
+        );
+    }
+
+    private static Stream<Arguments> provideArgumentsForIdTestBusBreaker() {
+        Network testNetwork = NetworkBusBreakerTest1Factory.create();
+        return Stream.of(
+                Arguments.of(testNetwork, "networkValuesBusBreaker.json")
+        );
     }
 
     @Test

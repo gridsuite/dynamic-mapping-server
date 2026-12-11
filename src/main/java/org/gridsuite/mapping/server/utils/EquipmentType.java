@@ -15,6 +15,7 @@ public enum EquipmentType {
     OVERLOAD_MANAGEMENT,
     VOLTAGE,
     BUS,
+    BUSBAR_SECTION,
     LINE,
     TWO_WINDINGS_TRANSFORMER,
     SHUNT_COMPENSATOR,
